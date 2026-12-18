@@ -1,5 +1,6 @@
 package com.github.davidmoten.odata.client.internal;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
@@ -177,7 +178,9 @@ public class ApacheHttpClientHttpService implements HttpService {
             response = client.execute(request);
             int statusCode = response.getStatusLine().getStatusCode();
             log.debug("executed request, code={}", statusCode);
-            InputStream is = response.getEntity().getContent();
+            HttpEntity entity = response.getEntity();
+            InputStream is = entity == null ? new ByteArrayInputStream(new byte[0])
+                    : entity.getContent();
             // ensure response is closed when input stream is closed
             InputStream in = new InputStreamWithCloseable(is, response);
             if (!isOk(statusCode)) {
